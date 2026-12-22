@@ -102,6 +102,16 @@ Privacy: Iron Atlas reads Hevy data only to draw the map in the user's own
 browser session. It does not sell data, does not train models on user data,
 and stores no workout history on the server.
 
+## Entrant approvals (23 Dec 2026)
+
+- The entrant approved submitting, confirmed age 18 or older, and said they
+  heard about Hevy Labs from X.
+- Contact email for the form: h05mei.herlianto@gmail.com
+- Auto-submit scheduled by cron at 09:00 WIB on 23 Dec 2026.
+- Integration review submitted 23 Dec 2026; portal status "In review",
+  Hevy says allow 5-7 days, decision by email from developers@hevyapp.com.
+  Up to 10 Hevy accounts can connect for testing meanwhile (1 connected).
+
 ## Still to do before submitting
 
 - Apply for integration review in the Developer Portal if required, so
