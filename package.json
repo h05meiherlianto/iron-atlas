@@ -1,0 +1,1 @@
+{"description":"Iron Atlas: a muscle-balance map built from your Hevy training history.","engines":{"node":">=20"},"name":"iron-atlas","private":true,"scripts":{"start":"node server.mjs","test":"node --test"},"type":"module","version":"0.1.0"}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Atlas: your Hevy muscle map</title>
+<meta name="description" content="Iron Atlas turns your Hevy training history into a muscle-balance map: what you train, what you neglect, and how your body changes with it.">
+<style>
+:root{--bg:#101014;--panel:#1a1a21;--panel2:#22222c;--text:#f2f0ea;--muted:#a7a29a;--accent:#ff5a3c;--accent2:#ffb03c;--good:#4ade80;--line:#2e2e3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.04em;font-size:22px}.logo span{color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.hero{padding:48px 0 28px;max-width:720px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:0 0 14px}
+.hero p{color:var(--muted);font-size:18px;line-height:1.55}
+.badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--accent2);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 6px;font-size:17px}.card .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--muted);font-size:13px}
+.maprow{display:flex;gap:8px;justify-content:center}
+.maprow figure{margin:0;text-align:center}.maprow figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.bar .track{background:var(--panel2);border-radius:999px;height:12px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px}
+.bar .val{text-align:right;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}td:last-child,th:last-child{text-align:right}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.hidden{display:none}
+#status{margin-top:14px;color:var(--accent2)}
+footer{margin-top:48px;color:var(--muted);font-size:13px;line-height:1.6}
+.spark{width:100%;height:90px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">IRON<span>ATLAS</span></div>
+  <div id="authbox"></div>
+</header>
+
+<section class="hero">
+  <span class="badge">Built for Hevy Labs · Best Data Visualization</span>
+  <h1>See the muscles your training actually builds.</h1>
+  <p>Iron Atlas reads your Hevy workouts, exercise templates, and body measurements, then draws your muscle-balance map: what you train most, what you neglect, and whether your body is changing with it.</p>
+  <div id="cta"></div>
+  <p id="status"></p>
+</section>
+
+<main id="report" class="hidden">
+  <div class="stats" id="stats"></div>
+  <div class="grid">
+    <section class="card">
+      <h2>Muscle map</h2>
+      <p class="sub">Working sets per muscle group, primary full credit, secondary half credit. Warmup sets excluded.</p>
+      <div class="maprow">
+        <figure><svg id="front" width="150" height="300" viewBox="0 0 150 300"></svg><figcaption>Front</figcaption></figure>
+        <figure><svg id="back" width="150" height="300" viewBox="0 0 150 300"></svg><figcaption>Back</figcaption></figure>
+      </div>
+      <p class="note" id="neglect"></p>
+    </section>
+    <section class="card">
+      <h2>Balance</h2>
+      <p class="sub">Share of working sets by movement group.</p>
+      <div id="groups"></div>
+      <h2 style="margin-top:24px">Top muscles</h2>
+      <p class="sub">Sets per week across your logged history.</p>
+      <div id="topmuscles"></div>
+    </section>
+    <section class="card">
+      <h2>Volume trend</h2>
+      <p class="sub">Total lifted volume per week, last 12 weeks (kg).</p>
+      <svg class="spark" id="volume" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+      <p class="note" id="volume-note"></p>
+      <h2 style="margin-top:20px">Body weight</h2>
+      <p class="sub">From your Hevy body measurements.</p>
+      <svg class="spark" id="weight" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+      <p class="note" id="weight-note"></p>
+    </section>
+    <section class="card">
+      <h2>Strongest lifts</h2>
+      <p class="sub">Estimated one-rep max from your best logged set.</p>
+      <table id="lifts"><thead><tr><th>Exercise</th><th>Best set</th><th>Est. 1RM</th></tr></thead><tbody></tbody></table>
+      <p style="margin-top:18px"><button class="btn" id="share">Download share card</button></p>
+      <p class="note">A monthly card with your top muscle, balance, and consistency, ready to post.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Iron Atlas only reads your Hevy data through OAuth: workouts, exercise templates, and body measurements.
+  It never writes to your account and never sells or trains models on your data.
+  Muscle intensity is an estimate from logged sets, not a direct measurement.
+</footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => new Intl.NumberFormat('en-US').format(Math.round(n));
+const label = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+let current = null;
+
+// Simplified front/back body shapes: [muscle, x, y, w, h, rx]
+const FRONT = [
+  ['neck', 68, 26, 14, 10, 4], ['shoulders', 34, 40, 26, 16, 8], ['shoulders', 90, 40, 26, 16, 8],
+  ['chest', 52, 44, 46, 26, 8], ['biceps', 30, 60, 16, 34, 8], ['biceps', 104, 60, 16, 34, 8],
+  ['forearms', 26, 98, 14, 34, 7], ['forearms', 110, 98, 14, 34, 7],
+  ['abdominals', 58, 74, 34, 44, 8], ['quadriceps', 50, 126, 22, 62, 10], ['quadriceps', 78, 126, 22, 62, 10],
+  ['adductors', 70, 128, 10, 40, 5], ['calves', 52, 196, 18, 52, 9], ['calves', 80, 196, 18, 52, 9],
+];
+const BACK = [
+  ['traps', 56, 36, 38, 18, 8], ['shoulders', 34, 42, 24, 15, 8], ['shoulders', 92, 42, 24, 15, 8],
+  ['lats', 48, 58, 24, 44, 8], ['lats', 78, 58, 24, 44, 8], ['triceps', 30, 60, 16, 34, 8], ['triceps', 104, 60, 16, 34, 8],
+  ['forearms', 26, 98, 14, 34, 7], ['forearms', 110, 98, 14, 34, 7],
+  ['lower_back', 60, 100, 30, 20, 6], ['glutes', 50, 124, 50, 30, 12],
+  ['hamstrings', 50, 158, 22, 48, 10], ['hamstrings', 78, 158, 22, 48, 10],
+  ['calves', 52, 212, 18, 44, 9], ['calves', 80, 212, 18, 44, 9],
+];
+
+function heat(intensity) {
+  if (!intensity) return '#26262f';
+  const stops = [[38, 38, 47], [255, 176, 60], [255, 90, 60]];
+  const t = Math.min(1, intensity);
+  const seg = t < 0.5 ? 0 : 1;
+  const local = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+  const c = stops[seg].map((v, i) => Math.round(v + (stops[seg + 1][i] - v) * local));
+  return `rgb(${c.join(',')})`;
+}
+
+function drawMap(svg, shapes, muscles) {
+  const byName = Object.fromEntries(muscles.map((m) => [m.name, m]));
+  svg.innerHTML = '<circle cx="75" cy="16" r="13" fill="#26262f"/>'
+    + shapes.map(([name, x, y, w, h, rx]) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${heat(byName[name]?.intensity || 0)}"><title>${label(name)}: ${byName[name]?.sets || 0} sets</title></rect>`).join('');
+}
+
+function bars(el, rows) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  el.innerHTML = rows.map((r) => `
+    <div class="bar"><span>${r.name}</span>
+    <div class="track"><div class="fill" style="width:${Math.round((r.value / max) * 100)}%"></div></div>
+    <span class="val">${r.display}</span></div>`).join('');
+}
+
+function spark(el, values, color) {
+  if (values.length < 2) { el.innerHTML = ''; return; }
+  const max = Math.max(...values), min = Math.min(...values, 0);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 316 + 2},${84 - ((v - min) / Math.max(1, max - min)) * 76}`).join(' ');
+  el.innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`;
+}
+
+function render(data) {
+  current = data;
+  const a = data.atlas;
+  $('#report').classList.remove('hidden');
+  $('#status').textContent = data.demo
+    ? 'Showing synthetic demo data. Connect Hevy to see your own map.'
+    : `Connected as ${data.user.username}.`;
+  const stats = [
+    [fmt(a.totals.workouts), 'workouts logged'],
+    [`${fmt(a.totals.volume / 1000)} t`, 'total volume lifted'],
+    [`${a.consistency.activeWeeks}/${a.consistency.ofWeeks}`, 'active weeks (2+ workouts)'],
+    [a.volumeChangePct === null ? 'n/a' : `${a.volumeChangePct > 0 ? '+' : ''}${a.volumeChangePct}%`, 'volume vs prior 28 days'],
+  ];
+  $('#stats').innerHTML = stats.map(([v, s]) => `<div class="stat"><b>${v}</b><span>${s}</span></div>`).join('');
+  drawMap($('#front'), FRONT, a.muscles);
+  drawMap($('#back'), BACK, a.muscles);
+  const neglected = a.neglected.map((m) => label(m.name)).join(', ');
+  $('#neglect').textContent = `Least trained: ${neglected}.${a.untrained.length ? ` Never trained: ${a.untrained.map(label).join(', ')}.` : ''}`;
+  bars($('#groups'), a.groups.map((g) => ({ name: g.name, value: g.sets, display: `${g.share}%` })));
+  bars($('#topmuscles'), a.muscles.slice(0, 6).map((m) => ({ name: label(m.name), value: m.setsPerWeek, display: `${m.setsPerWeek}/wk` })));
+  spark($('#volume'), a.weeklyVolume.map((w) => w.volume), '#ff5a3c');
+  $('#volume-note').textContent = `Last 28 days: ${a.period28.workouts} workouts, ${fmt(a.period28.volume)} kg lifted.`;
+  spark($('#weight'), a.body.series.map((m) => m.weightKg), '#4ade80');
+  $('#weight-note').textContent = a.body.latestWeightKg
+    ? `Latest ${a.body.latestWeightKg} kg${a.body.weightChangeKg !== null ? `, ${a.body.weightChangeKg > 0 ? '+' : ''}${a.body.weightChangeKg} kg across ${a.body.entries} entries` : ''}.`
+    : 'No body measurements logged yet.';
+  $('#lifts tbody').innerHTML = a.topExercises.map((e) => `<tr><td>${e.title}</td>
+    <td>${e.bestSet ? `${e.bestSet.weightKg} kg x ${e.bestSet.reps}` : '-'}</td><td>${e.bestE1rm} kg</td></tr>`).join('');
+}
+
+async function load(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(path);
+  render(await res.json());
+}
+
+$('#share').addEventListener('click', () => {
+  if (!current) return;
+  const a = current.atlas;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080; canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#101014'; ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillStyle = '#f2f0ea'; ctx.font = '800 72px system-ui';
+  ctx.fillText('IRON ATLAS', 72, 140);
+  ctx.fillStyle = '#ff5a3c'; ctx.font = '600 40px system-ui';
+  ctx.fillText(current.demo ? 'Demo muscle map' : `@${current.user.username}`, 72, 210);
+  ctx.fillStyle = '#f2f0ea'; ctx.font = '500 44px system-ui';
+  const lines = [
+    `Top muscle: ${label(a.muscles[0].name)} (${a.muscles[0].setsPerWeek} sets/week)`,
+    `Balance: ${a.groups.map((g) => `${g.name} ${g.share}%`).join(' · ')}`,
+    `Consistency: ${a.consistency.activeWeeks}/${a.consistency.ofWeeks} active weeks`,
+    `Workouts: ${a.totals.workouts} · Volume: ${fmt(a.totals.volume / 1000)} tonnes`,
+    `Least trained: ${a.neglected.map((m) => label(m.name)).join(', ')}`,
+  ];
+  lines.forEach((line, i) => ctx.fillText(line, 72, 340 + i * 110, 936));
+  ctx.fillStyle = '#a7a29a'; ctx.font = '500 34px system-ui';
+  ctx.fillText('Built from my Hevy history with Iron Atlas', 72, 1240);
+  const aEl = document.createElement('a');
+  aEl.download = 'iron-atlas-card.png';
+  aEl.href = canvas.toDataURL('image/png');
+  aEl.click();
+});
+
+(async () => {
+  const status = await (await fetch('/api/status')).json();
+  const params = new URLSearchParams(location.search);
+  if (params.get('error')) $('#status').textContent = 'Hevy connection was cancelled or expired. Try again.';
+  if (status.connected) {
+    $('#authbox').innerHTML = `<a class="btn ghost" href="/auth/logout">Disconnect</a>`;
+    $('#cta').innerHTML = '';
+    try { await load('/api/atlas'); } catch { $('#status').textContent = 'Could not load your Hevy data. Reconnect and try again.'; }
+  } else {
+    $('#cta').innerHTML = status.oauthConfigured
+      ? '<a class="btn" href="/auth/hevy">Connect Hevy</a> <button class="btn ghost" id="demo">See demo data</button>'
+      : '<button class="btn" id="demo">See demo data</button>';
+    if (!status.oauthConfigured) $('#status').textContent = 'OAuth app registration is pending; demo data is available now.';
+    $('#demo').addEventListener('click', () => load('/api/demo'));
+    load('/api/demo').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
