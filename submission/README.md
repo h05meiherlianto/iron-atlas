@@ -107,7 +107,11 @@ and stores no workout history on the server.
 - The entrant approved submitting, confirmed age 18 or older, and said they
   heard about Hevy Labs from X.
 - Contact email for the form: h05mei.herlianto@gmail.com
-- Auto-submit scheduled by cron at 09:00 WIB on 23 Dec 2026.
+- Submitted 23 Dec 2026 11:43 WIB via the official Typeform (30 questions;
+  3 screenshots uploaded, privacy policy https://iron-atlas-blond.vercel.app/privacy.html,
+  heard about Hevy Labs from X). Confirmation shown: "Thanks for building
+  with us! Judging runs December 16, 2026 to January 20, 2027, and winners
+  will be announced January 20."
 - Integration review submitted 23 Dec 2026; portal status "In review",
   Hevy says allow 5-7 days, decision by email from developers@hevyapp.com.
   Up to 10 Hevy accounts can connect for testing meanwhile (1 connected).
